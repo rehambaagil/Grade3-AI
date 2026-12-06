@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rescue the Robot Mission</title>
+<style>
+:root{--cy:#5cf0ff;--pk:#ff5c8a;--yl:#ffd93d;--bg1:#050b1f;--bg2:#12255a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 0,var(--bg2),var(--bg1) 70%);color:#e8f1ff;font-family:"Segoe UI","Trebuchet MS",Arial,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;height:100dvh}
+header{width:100%;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}
+header h1{margin:0;font-size:clamp(18px,2.6vw,28px);color:var(--cy);text-shadow:0 0 14px #1fb6ff}
+.cnt{display:flex;align-items:center;gap:10px;font-size:clamp(15px,2vw,22px);background:#0d1c45;border:2px solid #2a4a9a;border-radius:40px;padding:6px 18px}
+.cnt b{color:var(--yl);font-size:1.3em}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:#1b2c63;border:2px solid #3b5bb5;transition:.3s}
+.dots i.on{background:var(--cy);box-shadow:0 0 12px var(--cy);border-color:#fff}
+#wrap{position:relative;flex:none}
+#stage{position:absolute;left:0;top:0;width:1000px;height:560px;transform-origin:0 0;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1a3d8f55,transparent 60%),linear-gradient(#0a1638,#060d26);border:3px solid #2a4a9a;box-shadow:0 0 40px #1fb6ff40 inset}
+.floor{position:absolute;left:-200px;width:1400px;top:455px;height:300px;transform:perspective(260px) rotateX(58deg);transform-origin:top;background:linear-gradient(#5cf0ff44 1px,transparent 1px) 0 0/60px 40px,linear-gradient(90deg,#5cf0ff44 1px,transparent 1px) 0 0/60px 40px}
+.glow{position:absolute;top:430px;left:300px;width:400px;height:50px;border-radius:50%;background:radial-gradient(#5cf0ff66,transparent 70%)}
+.win{position:absolute;top:18px;width:90px;height:90px;border-radius:50%;border:4px solid #2a4a9a;background:radial-gradient(circle at 35% 35%,#1f5fd0,#08122e)}
+.slot{position:absolute;border:3px dashed #5cf0ff88;border-radius:22px;background:#5cf0ff12;animation:sl 2s ease-in-out infinite}
+.slot.near{background:#5cf0ff40;border-color:#fff;box-shadow:0 0 24px var(--cy)}
+.slot.done{display:none}
+@keyframes sl{50%{background:#5cf0ff24}}
+#robot{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none}
+#robot>*{pointer-events:auto}
+.part{position:absolute;touch-action:none;cursor:grab;transform:rotate(var(--r));filter:drop-shadow(0 12px 10px #000a);transition:transform .15s,filter .15s;z-index:5}
+.part svg{width:100%;height:100%;overflow:visible}
+.part .lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;background:#0d1c45;border:2px solid var(--cy);border-radius:20px;padding:2px 14px;font-size:20px;font-weight:bold;color:#fff;box-shadow:0 0 12px #5cf0ff80}
+.part:hover{filter:drop-shadow(0 12px 12px #000a) brightness(1.1)}
+.part.drag{transform:rotate(0) scale(1.12);z-index:30;cursor:grabbing;filter:drop-shadow(0 26px 18px #000c) brightness(1.15)}
+.part.back{transition:left .45s,top .45s,transform .3s}
+.part.shake{animation:shk .4s}
+@keyframes shk{25%{margin-left:-12px}75%{margin-left:12px}}
+.part.placed{transform:none;cursor:default;filter:drop-shadow(0 6px 6px #0008)}
+.part.placed .lbl{display:none}
+.part.placed.p-frame{z-index:1}.part.placed:not(.p-frame){z-index:3}
+.eye{fill:#27506b}.placed .eye{fill:var(--cy);filter:drop-shadow(0 0 5px var(--cy))}
+.placed .led{animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+.wh{transform-box:fill-box;transform-origin:center}
+#robot.alive{animation:drive 7s ease-in-out infinite}
+#robot.alive .wh{animation:spin 1.2s linear infinite}
+#robot.alive .eye{animation:blink 3s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:center}
+@keyframes drive{0%,100%{transform:translate(0,0)}12%{transform:translate(-80px,-16px)}25%{transform:translate(-170px,0)}37%{transform:translate(-80px,-16px)}50%{transform:translate(0,0)}62%{transform:translate(80px,-16px)}75%{transform:translate(170px,0)}87%{transform:translate(80px,-16px)}}
+.quiz .placed{cursor:pointer;animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{filter:drop-shadow(0 0 14px var(--cy))}}
+.placed.gone{opacity:.15;filter:grayscale(1);animation:none!important}
+#say{position:absolute;left:260px;top:6px;width:480px;min-height:58px;background:#fff;color:#0b1a3a;border-radius:22px;padding:10px 20px;font-size:21px;line-height:1.5;text-align:center;font-weight:600;box-shadow:0 0 24px #5cf0ff80;z-index:40;transition:transform .25s}
+#say:after{content:"";position:absolute;bottom:-14px;left:50%;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#fff}
+#say.pop{transform:scale(1.06)}
+#say small{display:block;font-size:17px;color:#2a4a9a;font-weight:500}
+#say.big{font-size:27px;color:#7a1fd0}
+.ring{position:absolute;border:5px solid var(--cy);border-radius:30px;animation:rg .8s forwards;z-index:20;pointer-events:none}
+@keyframes rg{to{transform:scale(1.7);opacity:0}}
+.sp{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--yl);box-shadow:0 0 10px var(--yl);animation:bu .8s forwards;z-index:25;pointer-events:none}
+@keyframes bu{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.cf{position:fixed;top:-24px;width:10px;height:16px;z-index:200;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+.btn{font:inherit;font-size:24px;font-weight:bold;color:#06122e;background:linear-gradient(#8ff5ff,#2ec7ff);border:0;border-radius:40px;padding:12px 38px;cursor:pointer;box-shadow:0 8px 0 #1478a8,0 0 24px #5cf0ff90}
+.btn:active{transform:translateY(5px);box-shadow:0 3px 0 #1478a8}
+#fin{position:absolute;left:340px;top:490px;display:none;z-index:40;font-size:20px;padding:8px 26px}
+.ov{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px;background:radial-gradient(ellipse at 50% 30%,#1c3f9a,#050b1f 75%)}
+.ov.hide{display:none}
+.hero{width:min(240px,34vh);animation:fl 3s ease-in-out infinite;filter:drop-shadow(0 0 20px #5cf0ff90)}
+.sad .eye{fill:#3a4a66;filter:none}
+@keyframes fl{50%{transform:translateY(-14px)}}
+.ov .bub{background:#fff;color:#0b1a3a;border-radius:24px;padding:14px 26px;font-size:clamp(20px,3.4vw,32px);font-weight:700;max-width:760px;line-height:1.6;box-shadow:0 0 30px #5cf0ff90}
+.ov h2{margin:0;font-size:clamp(26px,5vw,56px);color:var(--cy);text-shadow:0 0 20px #1fb6ff}
+.ov h3{margin:0;font-size:clamp(34px,7vw,76px);color:var(--yl);text-shadow:0 0 24px #ff9d00;animation:zm 1s ease-out}
+@keyframes zm{from{transform:scale(.2);opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:800px}
+.chips span{background:#0d1c45;border:2px solid var(--cy);border-radius:30px;padding:6px 18px;font-size:clamp(16px,2.4vw,24px)}
+footer{height:38px;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,1.8vw,18px);color:#9fb8ee}
+.cr{position:fixed;bottom:12px;font-size:clamp(14px,2vw,20px);color:#cfe0ff}
+@media (prefers-reduced-motion:reduce){#robot.alive,.hero{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f0ff"/><stop offset="1" stop-color="#8fb0e8"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8e6ff"/><stop offset="1" stop-color="#6283c7"/></linearGradient>
+<linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cf0"/><stop offset="1" stop-color="#3a2a8c"/></linearGradient>
+<linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd882"/><stop offset="1" stop-color="#14653c"/></linearGradient>
+</defs></svg>
+
+<header>
+  <h1>🤖 Rescue the Robot Mission</h1>
+  <div class="cnt">Parts assembled: <b id="cnt">0</b> / 5 <span class="dots" id="dots"></span></div>
+</header>
+<div id="wrap">
+  <div id="stage">
+    <div class="win" style="left:60px"></div><div class="win" style="right:60px"></div>
+    <div class="floor"></div><div class="glow"></div>
+    <div id="say"></div>
+    <div id="robot"></div>
+    <button class="btn" id="fin">✔ Discussion done: reveal the lesson title</button>
+  </div>
+</div>
+<footer>Prepared by: Raham Baaqeel &nbsp;|&nbsp; ICT Department</footer>
+
+<div class="ov" id="start">
+  <div class="hero sad" id="hero"></div>
+  <div class="bub">I’ve lost my parts! Can you help me so I can work again?</div>
+  <div style="font-size:clamp(16px,2.4vw,24px)">Drag each part to its correct place on the robot’s body</div>
+  <button class="btn" id="go">Start the mission 🚀</button>
+  <div class="cr">Teacher: Raham Baaqeel &nbsp;|&nbsp; ICT Department</div>
+</div>
+
+<div class="ov hide" id="end">
+  <div style="font-size:clamp(18px,3vw,30px)">Great job! You rescued the robot 🎉 Today’s lesson is:</div>
+  <h3>Parts of a Robot</h3>
+  <div class="chips"><span>👁️ Sensors</span><span>🧠 Control Unit</span><span>⚙️ Motors</span><span>🔋 Power Source</span><span>🛡️ Frame</span></div>
+  <button class="btn" id="again" style="font-size:20px;padding:8px 28px">Play again ↻</button>
+  <div class="cr">Teacher: Raham Baaqeel &nbsp;|&nbsp; ICT Department</div>
+</div>
+
+<script>
+const P={
+sensors:{n:'Sensors',t:'Help the robot sense the world around it.',no:'Without sensors, the robot can’t sense its surroundings and may bump into things!',w:120,h:80,x:440,y:70,hx:90,hy:90,r:-6,
+svg:'<svg viewBox="0 0 120 80"><line x1="60" y1="14" x2="60" y2="5" stroke="#9fb4d6" stroke-width="4"/><circle class="led" cx="60" cy="5" r="5" fill="#ff5c8a"/><rect x="0" y="34" width="10" height="22" rx="4" fill="#7f9bd0"/><rect x="110" y="34" width="10" height="22" rx="4" fill="#7f9bd0"/><rect x="8" y="14" width="104" height="64" rx="24" fill="url(#gH)" stroke="#a9c1ee" stroke-width="2"/><rect x="20" y="26" width="80" height="38" rx="16" fill="#0b1a3a"/><circle class="eye" cx="42" cy="44" r="9"/><circle class="eye" cx="78" cy="44" r="9"/><path d="M52 56q8 6 16 0" stroke="#5cf0ff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'},
+frame:{n:'Frame',t:'Holds the robot’s parts and protects them.',no:'Without the frame, nothing holds or protects the parts, so they fall apart!',w:180,h:200,x:410,y:160,hx:770,hy:90,r:5,
+svg:'<svg viewBox="0 0 180 200"><rect x="0" y="40" width="12" height="100" rx="6" fill="#7f9bd0"/><rect x="168" y="40" width="12" height="100" rx="6" fill="#7f9bd0"/><rect x="8" y="2" width="164" height="196" rx="34" fill="url(#gB)" stroke="#a9c1ee" stroke-width="2"/><rect x="24" y="18" width="132" height="164" rx="22" fill="#0e1f47" opacity=".6"/><circle cx="26" cy="20" r="4" fill="#cfe0ff"/><circle cx="154" cy="20" r="4" fill="#cfe0ff"/></svg>'},
+controller:{n:'Control Unit',t:'Processes information and gives commands.',no:'Without the control unit, the robot doesn’t know what to do. No one gives the commands!',w:100,h:65,x:450,y:185,hx:110,hy:260,r:7,
+svg:'<svg viewBox="0 0 100 65"><path d="M20 0v10M40 0v10M60 0v10M80 0v10M20 55v10M40 55v10M60 55v10M80 55v10" stroke="#e9c46a" stroke-width="3"/><rect x="6" y="8" width="88" height="49" rx="10" fill="url(#gC)" stroke="#c9a7ff" stroke-width="2"/><rect x="30" y="20" width="40" height="25" rx="6" fill="#1a0f3d"/><circle class="led" cx="50" cy="32" r="6" fill="#ff5c8a"/><circle cx="16" cy="32" r="3" fill="#5cf0ff"/><circle cx="84" cy="32" r="3" fill="#5cf0ff"/></svg>'},
+power:{n:'Power Source',t:'Gives the robot the energy it needs to work.',no:'Without a power source, the robot shuts down and no part can work!',w:100,h:65,x:450,y:265,hx:820,hy:330,r:-8,
+svg:'<svg viewBox="0 0 100 65"><rect x="90" y="22" width="9" height="21" rx="3" fill="#cfd8e6"/><rect x="2" y="6" width="90" height="53" rx="11" fill="url(#gP)" stroke="#9ff0b5" stroke-width="2"/><path class="led" d="M52 10 34 36h13l-5 19 22-28H50z" fill="#ffd93d"/></svg>'},
+motors:{n:'Motors',t:'Help the robot move.',no:'Without motors, the robot just stands still and can’t move.',w:220,h:85,x:390,y:370,hx:60,hy:410,r:4,
+svg:'<svg viewBox="0 0 220 85"><rect x="40" y="38" width="140" height="14" rx="7" fill="#7f9bd0"/><g transform="translate(48,44)"><g class="wh"><circle r="36" fill="#1b2340" stroke="#5cf0ff" stroke-width="4"/><circle r="15" fill="#9fb4d6"/><path d="M0-30V30M-30 0H30M-21-21 21 21M21-21-21 21" stroke="#5cf0ff" stroke-width="3" opacity=".7"/></g></g><g transform="translate(172,44)"><g class="wh"><circle r="36" fill="#1b2340" stroke="#5cf0ff" stroke-width="4"/><circle r="15" fill="#9fb4d6"/><path d="M0-30V30M-30 0H30M-21-21 21 21M21-21-21 21" stroke="#5cf0ff" stroke-width="3" opacity=".7"/></g></g></svg>'}
+};
+const $=s=>document.querySelector(s),stage=$('#stage'),robot=$('#robot'),say=$('#say');
+let A,count=0,quiz=false,cur=null,gone=new Set();
+const ac=()=>{try{A=A||new(window.AudioContext||window.webkitAudioContext)();A.resume&&A.resume()}catch(e){}};
+function tone(f,t=0,d=.15,ty='sine',v=.15){if(!A)return;const o=A.createOscillator(),g=A.createGain(),s=A.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(A.destination);o.start(s);o.stop(s+d+.02)}
+const sOK=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.22,'triangle'));
+const sBad=()=>{tone(190,0,.18,'sawtooth',.08);tone(140,.12,.22,'sawtooth',.08)};
+const sWin=()=>[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.12,.28,'triangle'));
+function talk(h,big){say.className=big?'big':'';say.innerHTML=h;say.classList.add('pop');setTimeout(()=>say.classList.remove('pop'),250)}
+$('#dots').innerHTML='<i></i>'.repeat(5);
+$('#hero').innerHTML=P.sensors.svg;
+const slots={};
+Object.entries(P).forEach(([k,d])=>{
+  const s=document.createElement('div');s.className='slot';
+  Object.assign(s.style,{left:d.x+'px',top:d.y+'px',width:d.w+'px',height:d.h+'px'});
+  stage.insertBefore(s,robot);slots[k]=s;
+});
+const parts={};
+function build(){
+  robot.innerHTML='';count=0;quiz=false;gone.clear();
+  robot.className='';stage.classList.remove('quiz');$('#fin').style.display='none';
+  $('#cnt').textContent=0;document.querySelectorAll('.dots i').forEach(i=>i.classList.remove('on'));
+  Object.values(slots).forEach(s=>s.classList.remove('done'));
+  talk('I’ve lost my parts! Can you help me so I can work again?');
+  Object.entries(P).forEach(([k,d])=>{
+    const e=document.createElement('div');e.className='part p-'+k;
+    Object.assign(e.style,{left:d.hx+'px',top:d.hy+'px',width:d.w+'px',height:d.h+'px'});
+    e.style.setProperty('--r',d.r+'deg');
+    e.innerHTML=d.svg+'<span class="lbl">'+d.n+'</span>';
+    robot.appendChild(e);parts[k]=e;
+    e.onpointerdown=ev=>{
+      if(e.classList.contains('placed'))return;ac();
+      e.setPointerCapture(ev.pointerId);
+      const r=stage.getBoundingClientRect(),s=r.width/1000;
+      cur={e,k,s,dx:(ev.clientX-r.left)/s-e.offsetLeft,dy:(ev.clientY-r.top)/s-e.offsetTop};
+      e.classList.remove('back');e.classList.add('drag');tone(660,0,.07);ev.preventDefault();
+    };
+    e.onpointermove=ev=>{
+      if(!cur||cur.e!==e)return;
+      const r=stage.getBoundingClientRect();
+      let x=(ev.clientX-r.left)/cur.s-cur.dx,y=(ev.clientY-r.top)/cur.s-cur.dy;
+      x=Math.max(0,Math.min(1000-d.w,x));y=Math.max(0,Math.min(560-d.h,y));
+      e.style.left=x+'px';e.style.top=y+'px';
+      slots[k].classList.toggle('near',hit(k,x,y));
+    };
+    const up=()=>{if(!cur||cur.e!==e)return;cur=null;e.classList.remove('drag');slots[k].classList.remove('near');drop(k,e)};
+    e.onpointerup=up;e.onpointercancel=up;
+    e.onclick=()=>{if(quiz&&e.classList.contains('placed'))toggle(k)};
+  });
+}
+function hit(k,x,y,t=P[k]){const d=P[k],cx=x+d.w/2,cy=y+d.h/2,m=35;return cx>t.x-m&&cx<t.x+t.w+m&&cy>t.y-m&&cy<t.y+t.h+m}
+function drop(k,e){
+  const d=P[k],x=e.offsetLeft,y=e.offsetTop;
+  if(hit(k,x,y)){
+    e.style.left=d.x+'px';e.style.top=d.y+'px';e.classList.add('placed');slots[k].classList.add('done');
+    count++;$('#cnt').textContent=count;document.querySelectorAll('.dots i')[count-1].classList.add('on');
+    fx(d);sOK();talk('<b>'+d.n+':</b> '+d.t);
+    if(count===5)setTimeout(finale,1400);
+  }else{
+    const wrong=Object.keys(P).some(o=>o!==k&&hit(k,x,y,P[o]));
+    if(wrong){sBad();e.classList.add('shake','back');e.style.left=d.hx+'px';e.style.top=d.hy+'px';talk('Not the right place. Try another spot! 🤔');setTimeout(()=>e.classList.remove('shake','back'),500)}
+  }
+}
+function fx(d){
+  const r=document.createElement('div');r.className='ring';
+  Object.assign(r.style,{left:d.x+'px',top:d.y+'px',width:d.w+'px',height:d.h+'px'});stage.appendChild(r);setTimeout(()=>r.remove(),900);
+  for(let i=0;i<12;i++){const s=document.createElement('div'),a=i/12*6.28,l=60+Math.random()*60;s.className='sp';
+    Object.assign(s.style,{left:d.x+d.w/2+'px',top:d.y+d.h/2+'px'});s.style.setProperty('--dx',Math.cos(a)*l+'px');s.style.setProperty('--dy',Math.sin(a)*l+'px');
+    stage.appendChild(s);setTimeout(()=>s.remove(),900)}
+}
+function confetti(n=90){const c=['#5cf0ff','#ff5c8a','#ffd93d','#7cff9b','#c9a7ff'];
+  for(let i=0;i<n;i++){const e=document.createElement('div');e.className='cf';
+    Object.assign(e.style,{left:Math.random()*100+'vw',background:c[i%5],animationDuration:2.5+Math.random()*2.5+'s',animationDelay:Math.random()*1.2+'s'});
+    document.body.appendChild(e);setTimeout(()=>e.remove(),7000)}}
+function finale(){
+  robot.classList.add('alive');sWin();confetti();
+  talk('The robot is alive again! Thank you 🎉🤖');
+  setTimeout(()=>{quiz=true;stage.classList.add('quiz');$('#fin').style.display='block';
+    talk('What would happen if I lost one of my parts?<small>Tap any part of the robot to try it!</small>',true);tone(784,0,.2,'triangle');tone(988,.15,.3,'triangle')},6500);
+}
+function toggle(k){
+  const e=parts[k];
+  if(gone.has(k)){gone.delete(k);e.classList.remove('gone');tone(880,0,.15,'triangle');talk(P[k].n+' is back in place! ✅')}
+  else{gone.add(k);e.classList.add('gone');sBad();talk('<b>'+P[k].n+':</b> '+P[k].no)}
+  robot.classList.toggle('alive',gone.size===0);
+}
+$('#fin').onclick=()=>{ac();$('#end').classList.remove('hide');sWin();confetti(120)};
+$('#again').onclick=()=>{$('#end').classList.add('hide');build()};
+$('#go').onclick=()=>{ac();$('#start').classList.add('hide');tone(660,0,.1);tone(880,.1,.15);build()};
+function fit(){
+  const w=innerWidth-20,h=innerHeight-60-38-8,s=Math.min(w/1000,h/560),wp=$('#wrap');
+  wp.style.width=1000*s+'px';wp.style.height=560*s+'px';stage.style.transform='scale('+s+')';
+}
+addEventListener('resize',fit);fit();build();
+</script>
+</body>
+</html>
